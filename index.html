@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#fbfaf7">
 <title>Andrés's Thailand maps</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Thailand">
 <meta name="description" content="Andrés's saved places in Bangkok and Chiang Mai on a live map with swipeable cards.">
 <style>
 :root{--bg:#fbfaf7;--fg:#1d1c1a;--mut:#6b675f;--card:#fff;--line:#e7e2d8;--acc:#1f5f8b}
@@ -21,6 +24,12 @@ border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:0 0 12p
 a.city b{font:700 22px/1.2 Georgia,serif}
 a.city span{color:var(--mut);font-size:14px;white-space:nowrap}
 a.city:active{transform:scale(.99)}
+/* add to home screen: one tap opens the share menu (iPhone) or the install prompt (Android); hidden once installed */
+.a2hs{margin-top:22px;text-align:center}
+.a2hs[hidden]{display:none}
+.a2hs button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;padding:11px 18px;border-radius:22px;cursor:pointer}
+.a2hs p{font-size:14px;margin:12px auto 0;max-width:340px}
+.a2hs p[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -29,6 +38,21 @@ a.city:active{transform:scale(.99)}
 <p>Andrés's saved places on a live map, nearest first.</p>
 <a class="city" href="bangkok/"><b>Bangkok</b><span>29 places ›</span></a>
 <a class="city" href="chiang-mai/"><b>Chiang Mai</b><span>9 places ›</span></a>
+<div class="a2hs" id="a2hs"><button type="button">📲 Add to Home Screen</button>
+<p id="a2hs-tip" hidden>In the menu, tap <b>Add to Home Screen</b> (scroll down if you don't see it). Not there? Tap Safari's <b>Share</b> button and choose it there.</p></div>
 </main>
+<script>
+(function () {
+  var box = document.getElementById('a2hs'), tip = document.getElementById('a2hs-tip'), later = null;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { box.hidden = true; return; }   // already on the home screen
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); later = e; });   // Android Chrome: the real install prompt
+  addEventListener('appinstalled', function () { box.hidden = true; });
+  box.querySelector('button').addEventListener('click', function () {
+    if (later) { later.prompt(); later = null; return; }
+    tip.hidden = false;   // iPhone: Apple lets no website add itself, so open the share menu and say what to tap
+    if (navigator.share) navigator.share({ title: 'Thailand maps', url: location.href }).catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>
