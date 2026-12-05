@@ -65,7 +65,7 @@ max-height:72vh;overflow:auto;padding:14px 16px}
 .fr button.all.on{background:var(--fg);border-color:var(--fg);color:#fff}
 .fh{display:flex;align-items:center;gap:10px}
 /* panels hide with the ⌄ button or a swipe down (Andrés, 5 Dec 2026: no Reset; "All" already brings every type back) */
-.panel{padding-top:8px;transition:transform .25s ease;touch-action:pan-x}
+.panel{padding-top:8px;transition:transform .25s ease;overscroll-behavior:contain}
 .panel.drag{transition:none}
 .panel::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
 .panel h3 button.hide{display:grid;place-items:center;color:var(--fg)}
@@ -110,6 +110,6 @@ new ResizeObserver(function(){document.documentElement.style.setProperty('--shee
 </script>
 <script src="places-key.js?v=7a3ff9e5"></script>
 <script src="cards.js?v=ff792d17"></script>
-<script src="near.js?v=d1973803"></script>
+<script src="near.js?v=dd2f1f6f"></script>
 </body>
 </html>

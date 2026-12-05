@@ -199,7 +199,7 @@
       if (!keys.some(function (x) { return state.off[x]; })) keys.forEach(function (x) { state.off[x] = x !== k; });   // from All: only this type
       else { state.off[k] = !state.off[k]; if (keys.every(function (x) { return state.off[x]; })) state.off = {}; }   // none left: back to All
     }
-    else if (b.dataset.allcats != null) state.off = {};
+    else if (b.dataset.allcats != null) { state.off = {}; state.zone = null; }   // "All" also clears an area opened from ?zone= (there is no Reset)
     else if (b.dataset.who) state.who = b.dataset.who;
     else if (b.dataset.reset != null) { state.off = {}; state.who = 'all'; state.zone = null; }
     else if (b.dataset.close != null) { $('#filters').hidden = true; return; }
