@@ -28,8 +28,11 @@ a.city:active{transform:scale(.99)}
 .a2hs{margin-top:22px;text-align:center}
 .a2hs[hidden]{display:none}
 .a2hs button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;padding:11px 18px;border-radius:22px;cursor:pointer}
-.a2hs p{font-size:14px;margin:12px auto 0;max-width:340px}
-.a2hs p[hidden]{display:none}
+.a2hs ol{list-style:none;margin:14px auto 0;padding:14px 16px;max-width:340px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px}
+.a2hs ol[hidden]{display:none}
+.a2hs li{display:flex;gap:10px;align-items:baseline;padding:4px 0}
+.a2hs li i{font-style:normal;font-weight:700;color:var(--mut);width:16px;flex:none}
+.a2hs small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -38,19 +41,24 @@ a.city:active{transform:scale(.99)}
 <p>Andrés's saved places on a live map, nearest first.</p>
 <a class="city" href="bangkok/"><b>Bangkok</b><span>29 places ›</span></a>
 <a class="city" href="chiang-mai/"><b>Chiang Mai</b><span>9 places ›</span></a>
-<div class="a2hs" id="a2hs"><button type="button">📲 Add to Home Screen</button>
-<p id="a2hs-tip" hidden>In the menu, tap <b>Add to Home Screen</b> (scroll down if you don't see it). Not there? Tap Safari's <b>Share</b> button and choose it there.</p></div>
+<div class="a2hs" id="a2hs" hidden><button type="button">📲 Add to Home Screen</button>
+<ol id="a2hs-tip" hidden><li><i>1</i><span>Tap Safari's <b>Share</b> button <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> (on newer iPhones it's in the <b>•••</b> menu next to the address bar).</span></li>
+<li><i>2</i><span>Scroll down and tap <b>Add to Home Screen</b> <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>.</span></li>
+<small>In Instagram or WhatsApp? Open this page in Safari first.</small></ol></div>
 </main>
 <script>
 (function () {
+  // iPhone: no website can open "Add to Home Screen", and the share menu a website can open (navigator.share) does not have it
+  // (Andrés checked, 5 Dec 2026), so the button shows the two steps in Safari. Android: Chrome's real install prompt.
   var box = document.getElementById('a2hs'), tip = document.getElementById('a2hs-tip'), later = null;
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { box.hidden = true; return; }   // already on the home screen
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); later = e; });   // Android Chrome: the real install prompt
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;   // already on the home screen: stays hidden
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) box.hidden = false;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); later = e; box.hidden = false; });
   addEventListener('appinstalled', function () { box.hidden = true; });
   box.querySelector('button').addEventListener('click', function () {
     if (later) { later.prompt(); later = null; return; }
-    tip.hidden = false;   // iPhone: Apple lets no website add itself, so open the share menu and say what to tap
-    if (navigator.share) navigator.share({ title: 'Thailand maps', url: location.href }).catch(function () {});
+    tip.hidden = !tip.hidden;
   });
 })();
 </script>
