@@ -64,7 +64,11 @@ max-height:72vh;overflow:auto;padding:14px 16px}
 .fr button.on{border-color:var(--c,var(--fg));background:color-mix(in srgb,var(--c,var(--fg)) 12%,#fff);font-weight:600}
 .fr button.all.on{background:var(--fg);border-color:var(--fg);color:#fff}
 .fh{display:flex;align-items:center;gap:10px}
-.panel h3 .reset{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;padding:0;width:auto;height:auto;border-radius:0}
+/* panels hide with the ⌄ button or a swipe down (Andrés, 5 Dec 2026: no Reset; "All" already brings every type back) */
+.panel{padding-top:8px;transition:transform .25s ease;touch-action:pan-x}
+.panel.drag{transition:none}
+.panel::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.panel h3 button.hide{display:grid;place-items:center;color:var(--fg)}
 .reset[hidden]{display:none}
 #lbody{list-style:none;margin:0;padding:0}
 #lbody button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -91,12 +95,12 @@ padding:9px 14px;border-radius:14px;font-size:13.5px;transition:.3s;pointer-even
 <section id="sheet" class="gc" aria-label="Places, nearest first"><div id="cards"></div></section>
 <button id="reopen" type="button">Show places</button>
 <section class="panel" id="filters" hidden aria-label="Filters">
-  <h3>Filters <span class="fh"><button class="reset" type="button" data-reset hidden>Reset</button><button type="button" data-close aria-label="Close">✕</button></span></h3>
+  <h3>Filters <button class="hide" type="button" data-close aria-label="Hide filters"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
   <div id="fwhobox"><div class="fl">Recommended by</div><div class="fr" id="fwho"></div></div>
   <div class="fr" id="fcats"></div>
 </section>
 <section class="panel" id="list" hidden aria-label="List, nearest first">
-  <h3>Nearest first <button type="button" data-close aria-label="Close">✕</button></h3>
+  <h3>Nearest first <button class="hide" type="button" data-close aria-label="Hide list"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
   <ul id="lbody"></ul>
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -106,6 +110,6 @@ new ResizeObserver(function(){document.documentElement.style.setProperty('--shee
 </script>
 <script src="places-key.js?v=7a3ff9e5"></script>
 <script src="cards.js?v=ff792d17"></script>
-<script src="near.js?v=8284eaf3"></script>
+<script src="near.js?v=d1973803"></script>
 </body>
 </html>

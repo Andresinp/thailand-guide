@@ -187,7 +187,6 @@
       var c = state.cats[k];
       return '<button type="button" data-cat="' + k + '" class="' + (!allOn && !state.off[k] ? 'on' : '') + '" style="--c:' + c.col + '">' + c.e + ' ' + esc(c.short) + '</button>';
     }).join('');
-    $('#filters [data-reset]').hidden = allOn && state.who === 'all' && !state.zone;
     $('#fwhobox').hidden = state.who_list.length < 2;   // one person's list: nothing to filter
     $('#fwho').innerHTML = ['all'].concat(state.who_list).map(function (w) {
       return '<button type="button" data-who="' + w + '" class="' + (state.who === w ? 'on' : '') + '">' + (w === 'all' ? 'Everyone' : w) + '</button>';
@@ -234,8 +233,25 @@
     if (b.dataset.n) { $('#list').hidden = true; select(+b.dataset.n); }
   });
 
+  // swipe a panel down to hide it (only when its content is scrolled to the top, so scrolling a long list still works)
+  ['#filters', '#list'].forEach(function (sel) {
+    var el = $(sel), y0 = null, dy = 0;
+    el.addEventListener('touchstart', function (e) { y0 = el.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy > 0) { el.classList.add('drag'); el.style.transform = 'translateY(' + dy + 'px)'; } else { y0 = null; el.style.transform = ''; }
+    }, { passive: true });
+    el.addEventListener('touchend', function () {
+      if (y0 == null) return;
+      el.classList.remove('drag'); y0 = null;
+      if (dy > 70) { el.style.transform = 'translateY(110%)'; setTimeout(function () { el.hidden = true; el.style.transform = ''; }, 220); }
+      else el.style.transform = '';
+    });
+  });
+
   // ------------------------------------------------------------------ boot
-  fetch('data.json?v=a92fdfe4').then(function (r) { return r.json(); }).then(function (d) {
+  fetch('data.json?v=32060abd').then(function (r) { return r.json(); }).then(function (d) {
     state.cats = GC.cats = d.cats; state.all = d.places; d.places.forEach(function (p) { GC.byN[p.n] = p; }); state.who_list = GC.who = d.who || [];
     state.all.forEach(function (p) { state.markers[p.n] = new maplibregl.Marker({ element: pinEl(p), anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map); });
     urlFilters();
